@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI生-圖提示詞的魔法世界 - TONY 楊文澤老師</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #111827;
+        }
+        .whitespace-pre-line {
+            white-space: pre-line;
+        }
+        .hidden {
+            display: none;
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #facc15;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+        .small-loader {
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #facc15;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1f2937;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4b5563;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6b7280;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200">
+    <div id="modal-overlay" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex-col items-center justify-center hidden">
+        <div class="loader-container">
+            <!-- Loader will be inserted here -->
+        </div>
+        <h2 id="modal-title" class="text-2xl font-bold text-yellow-300 mt-4"></h2>
+        <p id="modal-text" class="text-gray-300 mt-2 max-w-md text-center"></p>
+    </div>
+
+    <div class="min-h-screen p-4 sm:p-8">
+        <div class="max-w-7xl mx-auto">
+            <header class="text-center my-8 sm:my-10">
+                <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-yellow-400 tracking-tight" style="font-family: 'Noto Sans TC', sans-serif;">AI生圖提示詞的魔法世界</h1>
+                <p class="mt-4 text-xl sm:text-3xl text-gray-300 font-bold">
+                    <span>TONY STUDIO</span>
+                    <span class="block sm:inline sm:ml-2">(楊文澤 TONY老師)</span>
+                </p>
+            </header>
+            
+            <div class="bg-gray-800/60 border border-yellow-500/30 rounded-2xl p-6 sm:p-8 shadow-xl mb-12 max-w-6xl mx-auto space-y-8">
+                <h2 class="text-2xl sm:text-3xl font-bold text-white mb-4 text-center">創意起點 (Creative Starting Point)</h2>
+                <div>
+                    <h3 class="text-lg sm:text-xl font-bold text-yellow-300 mb-4"><span class="bg-yellow-400 text-black rounded-full px-3 py-1 mr-2 font-bold">1</span> 輸入主題 (Enter Theme)</h3>
+                    <input type="text" id="mainThemeInput" placeholder="例如：一位在賽博龐克雨夜中獨行的精靈偵探" class="w-full bg-gray-900/70 border border-gray-600 rounded-lg py-3 px-5 focus:outline-none focus:ring-2 focus:ring-yellow-500 text-white text-base sm:text-lg placeholder-gray-500"/>
+                </div>
+                <div>
+                    <h3 class="text-lg sm:text-xl font-bold text-yellow-300 mb-4">
+                        <span class="bg-yellow-400 text-black rounded-full px-3 py-1 mr-2 font-bold">2</span>
+                        選擇風格 (Select Style)
+                    </h3>
+                    <div id="style-selection-area">
+                        <!-- Style recommender or selector will be injected here -->
+                    </div>
+                </div>
+                <div class="text-center pt-4">
+                    <button id="generateAllBtn" class="w-full sm:w-auto flex items-center justify-center gap-3 bg-yellow-400 hover:bg-yellow-500 text-black font-bold py-3 px-8 sm:py-4 sm:px-10 rounded-lg transition-all duration-300 text-lg sm:text-xl shadow-lg hover:shadow-yellow-400/30 transform hover:scale-105 disabled:bg-gray-600 disabled:cursor-not-allowed mx-auto">
+                        <!-- SVG WandIcon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4V2m0 14v-2m-7.5-1.5L6 13m-2.2 4.8L2 16m12.5-10.5L13 6m4.8-2.2L16 2M4 9H2m14 0h-2m-5.5 5.5L10 13m-2.2 4.8L6 16m9-1.5l1.5 1.5M18 22l-3-3m3 3l3-3m-3 3v-3m-9-4a3 3 0 0 0 0 6h6a3 3 0 0 0 0-6h-6Z"/></svg>
+                        <span id="generateAllBtnText">啟用 AI 智慧設定</span>
+                    </button>
+                </div>
+            </div>
+
+            <main>
+                <h2 class="text-2xl sm:text-3xl font-bold text-white mb-6">細節微調 (Fine-Tuning)</h2>
+                <div class="grid lg:grid-cols-3 gap-6 sm:gap-8 mb-12">
+                    <!-- Person Module -->
+                    <div id="person-module" class="module-card bg-gray-800/50 border border-gray-700 rounded-2xl p-6 shadow-lg"></div>
+                    <!-- Object Module -->
+                    <div id="object-module" class="module-card bg-gray-800/50 border border-gray-700 rounded-2xl p-6 shadow-lg"></div>
+                    <!-- Scene Module -->
+                    <div id="scene-module" class="module-card bg-gray-800/50 border border-gray-700 rounded-2xl p-6 shadow-lg"></div>
+                </div>
+                <div class="grid lg:grid-cols-2 gap-6 sm:gap-8 mb-10">
+                   <!-- Advanced Module -->
+                   <div id="advanced-module" class="module-card bg-gray-800/50 border border-gray-700 rounded-2xl p-6 shadow-lg"></div>
+                   <!-- Output Module -->
+                   <div id="output-module" class="module-card bg-gray-800/50 border border-gray-700 rounded-2xl p-6 shadow-lg"></div>
+                </div>
+                
+                <div class="bg-gray-900/70 border-2 border-yellow-400/50 rounded-2xl p-6 sm:p-8 my-12 shadow-lg max-w-4xl mx-auto">
+                    <div class="flex flex-col sm:flex-row items-center text-center sm:text-left gap-6">
+                        <div class="flex-shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-yellow-400"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl sm:text-2xl font-bold text-yellow-400 mb-2">TONY楊老師的教學框架與智慧財產權</h3>
+                            <p class="text-sm sm:text-base text-gray-300 leading-relaxed">
+                                這套AI生圖提示詞產生器，不僅是一個工具，它更融合了TONY楊老師多年在品牌行銷、設計美學與AI創作領域的實戰經驗，所淬鍊出的一套獨特教學方法與學習框架。我們鼓勵您盡情發揮創意，跟隨老師的指引探索AI的無限可能。同時，也請尊重這份框架背後的智慧財產權。這套系統的結構、流程與指引內容，皆為TONY老師原創教學核心的一部分。期待您在這裡不僅學會詠唱魔法的咒語，更能建立屬於自己的創作思維。讓我們一起在AI的魔法世界中，快樂學習，不斷成長！
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-10">
+                    <div class="bg-gray-900 border border-gray-700 rounded-xl p-6 shadow-inner relative">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="text-lg font-semibold text-gray-300">魔法提示詞組合 (API 使用)</h3>
+                            <button id="copyEnBtn" class="flex items-center gap-2 bg-gray-700 hover:bg-gray-600 text-sm py-1 px-3 rounded-lg transition-colors duration-200">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+                                <span>複製</span>
+                            </button>
+                        </div>
+                        <p id="finalPromptEn" class="text-yellow-300 font-mono text-sm sm:text-base leading-relaxed h-24 overflow-y-auto pr-2"><span class="text-gray-500">請在上方完成「創意起點」設定...</span></p>
+                    </div>
+                    <div class="bg-gray-900 border border-gray-700 rounded-xl p-6 shadow-inner relative">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="text-lg font-semibold text-gray-300">中文提示詞結構 (學習用)</h3>
+                            <button id="copyZhBtn" class="flex items-center gap-2 bg-gray-700 hover:bg-gray-600 text-sm py-1 px-3 rounded-lg transition-colors duration-200">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+                                <span>複製</span>
+                            </button>
+                        </div>
+                        <p id="finalPromptZh" class="text-yellow-300 font-mono text-sm sm:text-base leading-relaxed h-24 overflow-y-auto pr-2"><span class="text-gray-500">請在上方完成「創意起點」設定...</span></p>
+                    </div>
+                </div>
+                
+                <div id="error-message" class="bg-red-500/20 border border-red-500 text-red-300 px-4 py-3 rounded-lg text-center mb-6 hidden"></div>
+
+                <div id="generation-buttons" class="flex flex-col sm:flex-row items-center justify-center gap-6">
+                    <!-- Buttons will be injected here -->
+                </div>
+
+                <div id="image-grid-container" class="mt-10">
+                    <!-- Image grid will be injected here -->
+                </div>
+                
+                <footer class="text-center mt-20 pt-10 border-t border-gray-700">
+                    <p class="text-gray-400 font-semibold">創作者：TONY YANG 楊文澤 老師</p>
+                    <p class="text-gray-500 text-sm mt-4 max-w-3xl mx-auto">溫馨提醒：發揮您的創意與學習精神，跟著TONY楊文澤老師一起學，生成式AI的圖像生成提示詞創作，一起進入TONY老師的AI魔法世界!</p>
+                </footer>
+            </main>
+        </div>
+    </div>
+
+<script type="module">
+    // --- UTILITY ICONS (as strings) ---
+    const Icons = {
+        ChevronDown: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-400"><polyline points="6 9 12 15 18 9"></polyline></svg>`,
+        XIcon: `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`,
+        RefreshIcon: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>`,
+        LightbulbIcon: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-yellow-300 flex-shrink-0"><path d="M15.09 16.05A6.49 6.49 0 0 1 8.95 9.91a6.5 6.5 0 0 1 6.14-5.91A6.5 6.5 0 1 0 15.09 16.05Z"></path><path d="M9 16v2a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-2"></path><path d="M12 2v2"></path></svg>`,
+        DownloadIcon: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>`,
+    };
+    
+    // --- DATA ---
+    const artStyles = [
+      { name: '巴洛克光影', en: 'Baroque, Chiaroscuro, dramatic lighting', img: 'https://placehold.co/400x600/38220f/e0cda7?text=Baroque' },
+      { name: '3D皮克斯風格', en: 'Pixar 3D style, animation, vibrant colors', img: 'https://placehold.co/400x600/007acc/ffffff?text=Pixar' },
+      { name: '水墨國畫風格', en: 'Chinese ink wash painting style, traditional art', img: 'https://placehold.co/400x600/f0f0f0/262626?text=Ink+Wash' },
+      { name: '印象派風格', en: 'Impressionism, visible brushstrokes, light and color', img: 'https://placehold.co/400x600/adc9ff/1c3d73?text=Impressionism' },
+      { name: '浮世繪風格', en: 'Ukiyo-e style, Japanese woodblock prints', img: 'https://placehold.co/400x600/f5e4c3/a62c3e?text=Ukiyo-e' },
+      { name: '梵谷風格', en: 'In the style of Vincent van Gogh, post-impressionism, swirling brushstrokes', img: 'https://placehold.co/400x600/0033cc/ffff00?text=Van+Gogh' },
+      { name: '復古海報風格', en: 'Vintage poster style, retro design', img: 'https://placehold.co/400x600/d4a373/3a3a3a?text=Vintage' },
+      { name: '普普藝術風格', en: 'Pop Art style, bold colors, comic book style', img: 'https://placehold.co/400x600/e60000/ffff00?text=Pop+Art' },
+      { name: '超現實主義風格', en: 'Surrealism, dreamlike, strange and illogical scenes', img: 'https://placehold.co/400x600/009999/ffffff?text=Surrealism' },
+      { name: '黃金時代插畫風', en: 'Golden Age of Illustration style', img: 'https://placehold.co/400x600/b38600/ffffff?text=Golden+Age' },
+      { name: '裝飾藝術風格', en: 'Art Deco style, geometric shapes, luxurious', img: 'https://placehold.co/400x600/0d0d0d/ffd700?text=Art+Deco' },
+      { name: '蒸汽龐克風格', en: 'Steampunk style, gears, Victorian era, steam-powered machinery', img: 'https://placehold.co/400x600/663300/e6e6e6?text=Steampunk' },
+      { name: '穆夏風格', en: 'In the style of Alphonse Mucha, Art Nouveau', img: 'https://placehold.co/400x600/e6b800/262626?text=Mucha' },
+      { name: '賽博龐克風格', en: 'Cyberpunk style, neon lights, futuristic city, high tech low life', img: 'https://placehold.co/400x600/0d0221/00f0ff?text=Cyberpunk' },
+      { name: '攝影寫實藝術風格', en: 'Photorealistic style, hyperrealism, high detail', img: 'https://placehold.co/400x600/e0e0e0/1a1a1a?text=Photorealistic' },
+      { name: '克林姆裝飾藝術風', en: 'In the style of Gustav Klimt, Art Nouveau, decorative', img: 'https://placehold.co/400x600/b89b3c/f0e6c2?text=Klimt' },
+      { name: 'TONY老師獨創01\n重彩肌理風', en: "In the unique original style of TONY Yang, textured heavy watercolor", img: 'https://placehold.co/400x600/5a6a7a/ffb000?text=TONY+Original' },
+      { name: 'TONY老師獨創02\n古典光影人像風', en: "In the unique original style of TONY Yang, classical chiaroscuro portraiture", img: 'https://placehold.co/400x600/4a3b32/e0d0c0?text=TONY+Portrait' },
+      { name: 'TONY老師獨創03\n奇幻拼貼玩偶風', en: "In the unique original style of TONY Yang, fantasy mixed-media collage", img: 'https://placehold.co/400x600/5c544a/e6d8c7?text=TONY+Collage' },
+      { name: 'TONY老師獨創04\n哥德工藝玩偶風', en: "In the unique original style of TONY Yang, gothic craft doll style", img: 'https://placehold.co/400x600/1a1a2e/ff9a00?text=TONY+Gothic' },
+      { name: 'TONY老師獨創05\n空靈詩意插畫風', en: "In the unique original style of TONY Yang, ethereal and poetic illustration", img: 'https://placehold.co/400x600/e8e0d5/a24034?text=TONY+Poetic' },
+      { name: 'TONY老師獨創06\n奇幻藍圖蝕刻風', en: "In the unique original style of TONY Yang, fantasy blueprint engraving", img: 'https://placehold.co/400x600/e8f0f8/002b5c?text=TONY+Engraving' },
+      { name: 'TONY老師獨創07\n超現實油畫劇場風', en: "In the unique original style of TONY Yang, surrealist oil painting theater", img: 'https://placehold.co/400x600/2a5a5b/d4a373?text=TONY+Surreal' },
+      { name: 'TONY老師獨創08\n暖彩敘事手帳風', en: "In the unique original style of TONY Yang, warm color narrative sketchbook", img: 'https://placehold.co/400x600/f5e9e2/d18c8c?text=TONY+Narrative' },
+      { name: 'TONY老師獨創09\n奇想塗鴉漫畫風', en: "In the unique original style of TONY Yang, whimsical graffiti comic style", img: 'https://placehold.co/400x600/006fee/f8002f?text=TONY+Graffiti' },
+      { name: 'TONY老師獨創10\n流光溢彩水彩風', en: "In the unique original style of TONY Yang, expressive watercolor in motion", img: 'https://placehold.co/400x600/c0d8f0/5b84ac?text=TONY+Flowing' },
+      { name: 'TONY老師獨創11\n詩意繁花色鉛筆風', en: "In the unique original style of TONY Yang, poetic floral colored pencil portrait", img: 'https://placehold.co/400x600/a2b4c6/d48a6a?text=TONY+Floral' },
+      { name: 'TONY老師獨創12\n烈墨武士漫畫風', en: "In the unique original style of TONY Yang, high contrast ink wash samurai manga", img: 'https://placehold.co/400x600/0a0a0a/e00000?text=TONY+Samurai' },
+      { name: 'TONY老師獨創13\n夢幻流光精靈風', en: "In the unique original style of TONY Yang, dreamy flowing light fairy style", img: 'https://placehold.co/400x600/a0c0e0/ffffff?text=TONY+Fairy' },
+      { name: 'TONY老師獨創14\n奇幻疊加裝飾風', en: "In the unique original style of TONY Yang, fantasy layered decorative style", img: 'https://placehold.co/400x600/d4a373/3a2d1e?text=TONY+Layered' },
+      { name: 'TONY老師獨創15\n手作偶動畫攝影風', en: "In the unique original style of TONY Yang, handmade doll stop-motion photography", img: 'https://placehold.co/400x600/8c6b5d/f0e4d8?text=TONY+Stop-motion' },
+      { name: 'TONY老師獨創16\n豐饒鄉村油畫蝕刻風', en: "In the unique original style of TONY Yang, a bountiful rustic oil-etching style", img: 'https://placehold.co/400x600/b58a5f/fff2e6?text=TONY+Rustic' },
+      { name: 'TONY老師獨創17\n點畫風格', en: "In the unique original style of TONY Yang, Pointillism style", img: 'https://placehold.co/400x600/0a0a2a/f0f0f0?text=點畫藝術\n光影與密度' },
+      { name: 'TONY老師獨創18\n立體童書紙雕風', en: "In the unique original style of TONY Yang, layered papercraft storybook illustration", img: 'https://placehold.co/400x600/d4c2ad/5a4a3a?text=TONY+Papercraft' },
+      { name: 'TONY老師獨創19\n留白意境速寫風', en: "In the unique original style of TONY Yang, minimalist ink sketch with poetic negative space", img: 'https://placehold.co/400x600/f0e8e0/3c3c3c?text=TONY+Sketch' },
+    ];
+    
+    const styleEnhancers = {
+        'default': 'masterpiece, best quality, highly detailed, intricate details, cinematic lighting, trending on ArtStation, 8K',
+        '巴洛克光影': 'in the style of Caravaggio and Rembrandt, tenebrism, dramatic shadows, rich textures, intense emotional depth, high contrast',
+        '3D皮克斯風格': 'Pixar animation studio style, masterpiece, rendered in RenderMan, cinematic lighting, vibrant color palette, highly detailed, intricate textures, subsurface scattering, charming and expressive stylized characters, heartwarming and whimsical atmosphere',
+        '水墨國畫風格': 'in the style of Zhang Daqian, minimalist, expressive sumi-e brushstrokes, wabi-sabi aesthetic, on rice paper texture',
+        '印象派風格': 'in the style of Monet, capturing the fleeting moment, broken color, impasto brushwork, natural light, plein air painting',
+        '浮世繪風格': 'in the style of Hokusai and Hiroshige, flat areas of color, bold outlines, asymmetrical compositions, decorative patterns',
+        '梵谷風格': 'thick impasto, swirling brushstrokes, vibrant and emotional use of color, dynamic energy, post-impressionist masterpiece',
+        '復古海報風格': 'vintage lithograph print, retro color palette, textured paper, graphic design elements from the 1950s',
+        '普普藝術風格': 'in the style of Andy Warhol and Roy Lichtenstein, Ben-Day dots, bold outlines, vibrant flat colors, mass-produced look',
+        '超現實主義風格': 'in the style of Salvador Dalí and René Magritte, juxtaposition of unexpected objects, dreamlike logic, bizarre landscapes',
+        '黃金時代插畫風': 'in the style of Arthur Rackham and N.C. Wyeth, detailed line work, rich color palette, narrative quality, classic storybook feel',
+        '裝飾藝術風格': 'in the style of Erté and Cassandre, sleek geometric forms, lavish ornamentation, strong lines, streamlined elegance',
+        '蒸汽龐克風格': 'intricate gears and cogs, polished brass and copper, Victorian aesthetics, steam-powered technology, detailed mechanical parts',
+        '穆夏風格': 'sensuous lines, stylized hair, delicate pastel colors, ornate decorative borders, beautiful women in flowing gowns, Art Nouveau masterpiece',
+        '賽博龐克風格': 'Blade Runner aesthetic, neon-drenched rainy streets, holographic advertisements, volumetric lighting, moody, gritty realism',
+        '攝影寫實藝術風格': 'award-winning photorealistic portrait, masterpiece, ultra realistic, shot on Fujifilm GFX 100 with 110mm F2 lens, detailed skin texture with natural imperfections (pores, freckles, slight blemishes), subtle facial asymmetry, soft natural window light, cinematic color grading, subtle film grain, conveys a deep authentic emotion',
+        '克林姆裝飾藝術風': "A masterpiece illustration in the style of Gustav Klimt, Art Nouveau, and the Vienna Secession. The artwork masterfully blends a realistic, tenderly rendered central subject with an abundance of rich, flat, and ornate decorative patterns. The composition is filled with a mosaic-like tapestry of intricate, geometric, and swirling motifs, often incorporating gold leaf textures, Byzantine symbols, and circular patterns. The color palette is warm, harmonious, and opulent, dominated by gold, ochre, and rich earthy tones. The overall feeling is a beautiful and complex contrast between the three-dimensional, softly modeled human form and the two-dimensional, abstract, and highly decorative background. A work of symbolic, allegorical, and sensual art. Masterpiece, best quality, highly detailed, intricate patterns.",
+        'TONY老師獨創01\n重彩肌理風': "In the unique and specific signature style of artist TONY Yang. This is a non-traditional illustration style defined by its extremely tactile, physical media quality. The artwork is painted on high-quality, rough, cold-press cotton watercolor paper, where the heavy grain and tooth of the paper are clearly visible and integral to the texture. The foundation is a chaotic, abstract layer of thick, heavily pigmented, almost opaque gouache-like watercolors, applied with masterful wet-on-wet techniques to create deeply saturated fields of color, dramatic cauliflower blooms, and rich pigment granulation effects. Over this vibrant, textured chaos, a web of delicate yet confident, continuous swirling fine black ink lines, reminiscent of neurographic art, is drawn to define the forms. This features a charming, adorable stylized animal character with a peaceful, contemplative expression. The final artwork is a masterful contrast between the serene, focused character and the dynamic, abstract energy of the background. masterpiece, best quality, highly detailed.",
+        'TONY老師獨創02\n古典光影人像風': "In the unique and specific signature style of artist TONY Yang. A poignant, masterful portrait in the style of classical oil painting, reminiscent of Caravaggio and Rembrandt. The artwork features a young, innocent child with a direct, soulful, and melancholic gaze. The scene is dominated by dramatic chiaroscuro lighting, where soft, directional light beautifully sculpts the subject's face, creating luminous skin with a soft glow, while the background and clothing fall into deep, gentle shadows. The color palette is muted and earthy (browns, grays, desaturated greens), but with a single, vibrant pop of color from a large, realistic flower held by the child. The texture is crucial: the entire piece has a visible, rich oil painting on canvas texture, with subtle impasto. A key element is the powerful contrast between the child's pure, glowing skin and their worn, slightly tattered, and rustic clothing. Emotionally resonant, timeless, and hauntingly beautiful. masterpiece, best quality, highly detailed, photorealistic details.",
+        'TONY老師獨創03\n奇幻拼貼玩偶風': "In the unique and specific signature style of artist TONY Yang. A masterful mixed-media illustration in the Pop Surrealism style. The artwork has a distinct handcrafted, tactile, and almost sculptural feel, masterfully blending digital painting with the rich textures of oil impasto, fabric collage, felt, yarn, and weathered paper elements. The central character is a whimsical and charming fantasy creature, like a handmade doll or puppet, with a slightly melancholic expression. The defining feature is the pair of enormous, expressive, and soulful glass-like eyes, often with heterochromia (mismatched colors) that convey deep emotion. The character is rendered in vibrant, saturated colors and illuminated by a dramatic, soft spotlight, making it pop with a three-dimensional quality against a muted, grungy, and atmospheric textured background. masterpiece, best quality, highly detailed.",
+        'TONY老師獨創04\n哥德工藝玩偶風': "In the unique and specific signature style of artist TONY Yang. A masterful 3D render of a gothic fantasy Halloween character (like a scarecrow with button eyes or an intricately carved pumpkin). This is not an illustration, but a hyperrealistic depiction of a physical craft doll. The artwork is characterized by its extremely detailed and tactile textures, showcasing materials like carved wood, rough burlap, worn fabric with visible stitching, and glowing internal lights. The lighting is cinematic and dramatic, with high-contrast chiaroscuro creating a moody, spooky yet heartwarming atmosphere. The color palette is rich and saturated, often featuring deep blues and purples of a night sky, contrasted with the warm, glowing oranges and yellows from the character's light. masterpiece, best quality, intricate details, trending on ArtStation, ZBrush, 3D model.",
+        'TONY老師獨創05\n空靈詩意插畫風': "In the unique and specific signature style of artist TONY Yang. A minimalist and poetic illustration. The artwork features a stylized character with a large head, an impossibly long and slender neck, and a small body. The character's eyes are large and expressive yet simply rendered, conveying a quiet, introspective, and slightly melancholic sense of wonder. The rendering of the character is extremely soft and smooth, with delicate airbrush-like gradations with no visible brushstrokes. This smooth character is set against a background with a visible, subtle fine canvas or high-quality paper texture, creating a beautiful contrast. The color palette is muted, sophisticated, and harmonious, dominated by warm off-whites, beiges, and earthy greens. The composition makes masterful use of negative space, creating an airy, ethereal, and tranquil atmosphere. The scene often includes symbolic elements like a single red bird or delicate, swirling vines that interact with the character, adding a layer of subtle narrative. masterpiece, best quality, highly detailed, minimalist, clean, soft lighting, emotionally resonant.",
+        'TONY老師獨創06\n奇幻藍圖蝕刻風': "In the unique and specific signature style of artist TONY Yang. A masterful, surreal illustration in the style of classical European engraving and etching. The artwork is characterized by extremely fine, intricate, and detailed linework, using hatching and cross-hatching to create depth and texture. Strictly monochromatic, rendered in a single dark blue ink on a clean white background. The composition masterfully blends a realistic, grand landscape or landmark with impossible, surreal, or fantastical elements (like flying dragons, steampunk castles, or giant animals), creating a dreamlike and whimsical atmosphere. masterpiece, best quality, highly detailed, clean lines.",
+        'TONY老師獨創07\n超現實油畫劇場風': "In the unique and specific signature style of artist TONY Yang. A masterpiece surrealist narrative painting. The artwork is characterized by its thick, tactile impasto oil painting texture, with visible, expressive brushstrokes. It features a quirky, stylized character with unusual, often elongated proportions and an abstract or non-human head, standing in a mundane yet atmospheric urban or suburban setting. The lighting is dramatic and cinematic, casting long, defined shadows that create a mood of quiet contemplation and melancholy. The color palette is rich, sophisticated, and artistic, often using desaturated tones with strategic pops of vibrant color. The overall feeling is that of a frozen, poignant moment from a strange and beautiful story. Masterpiece, highly detailed, strong narrative quality.",
+        'TONY老師獨創08\n暖彩敘事手帳風': "In the unique and specific signature style of artist TONY Yang. A masterpiece of ink and wash urban sketching, in the style of the Urban Sketchers movement. The artwork is built upon a foundation of crisp, expressive, black fine-liner pen linework. This ink sketch is loose and confident, capturing the energy of a live drawing. Over this distinct line art, transparent watercolor is applied with a bold and expressive hand. The defining feature is the dramatic value contrast: deep, saturated dark pigments for shadows are placed directly against luminous, light washes and large, intentional areas of untouched white paper that serve as brilliant highlights. The piece must showcase authentic watercolor textures, including visible water stains, pigment granulation, and soft color bleeds. The overall feeling is of a genuine, handmade page from an artist's travel sketchbook, capturing a fleeting moment with charm and skill. masterpiece, best quality, highly detailed, travel diary aesthetic.",
+        'TONY老師獨創09\n奇想塗鴉漫畫風': "In the unique and specific signature style of artist TONY Yang. A masterpiece of modern pop art illustration, with a maximalist, chaotic, and whimsical 'where's wally' complexity. The style is a masterful blend of bold, graphic 2D comic book linework with a tangible, 3D-rendered feel. The artwork is defined by its extremely bold, expressive thick black ink linework with varied thickness. The rendering uses vibrant, saturated colors with subtle gradients and hard-edged cel shading to create a strong sense of volume and form. Volumetric lighting, dramatic highlights, and deep shadows give the scene a cinematic, three-dimensional quality. The composition is a maximalist explosion of detail, featuring a central surreal character surrounded by a dense collage of playful elements. Masterpiece, best quality, highly detailed, complex composition, trending on Behance.",
+        'TONY老師獨創10\n流光溢彩水彩風': "In the unique and specific signature style of artist TONY Yang. A masterpiece of modern expressive watercolor, painted with a bold and almost reckless energy. The style is dominated by the unpredictable nature of the wet-on-wet technique, with large, explosive blooms of color, dramatic backruns, and genuine, uncontrolled splatters. Brushstrokes are visible, confident, and full of motion. The lighting is atmospheric and dramatic, creating a beautiful dance between brilliant highlights (often leaving the white of the paper) and deep, vibrant pools of shadow. The color palette is both vibrant and sophisticated, using bold complementary colors. A masterful contrast between tack-sharp details of the face and the completely loose, abstract rendering of surrounding elements like flowing fabric and background. The final artwork feels spontaneous, full of life, and authentically handmade, capturing a fleeting moment with dashing confidence. Masterpiece, best quality, highly detailed.",
+        'TONY老師獨創11\n詩意繁花色鉛筆風': "In the unique and specific signature style of artist TONY Yang. A masterpiece of enigmatic realism, created with the masterful and meticulous technique of richly layered colored pencils on textured fine art paper. The artwork showcases a complex build-up of colors, with visible, delicate cross-hatching and burnishing techniques that create a deep, luminous, and tactile quality. It features a stunningly beautiful and emotional close-up portrait, where the subject's face is intricately framed and partially obscured by a wreath of vibrant, detailed flowers, adding to the mystery. The eyes are the crystal-clear focal point, rendered with an enigmatic, captivating gaze and deep reflections that hint at a hidden story. The color palette is sophisticated and harmonious, blending natural skin tones and freckles with the rich, contrasting colors of the surrounding flora. The lighting is soft yet directional, sculpting the face with gentle highlights and shadows, creating a powerful, intimate, and poetic atmosphere. Masterpiece, best quality, ultra-detailed, sharp focus, emotionally resonant.",
+        'TONY老師獨創12\n烈墨武士漫畫風': "In the unique and specific signature style of artist TONY Yang. A masterpiece of modern graphic illustration, heavily influenced by high-concept samurai manga like 'Vagabond' by Takehiko Inoue. The artwork is defined by its dramatic high-contrast, almost-monochromatic composition, using deep, solid blacks and raw, energetic brushstrokes against stark white negative space to create a powerful, cinematic atmosphere. The linework is intentionally gritty and expressive, a masterful blend of calligraphic ink strokes and sketchy, intricate cross-hatching that creates rich, tactile textures. The key feature is the strict use of the 'selective color' or 'spot color' technique: the entire image is in black and white, except for a single, strategically placed symbolic element rendered in a vibrant, saturated accent color (like blood-red poppies), which becomes the emotional and narrative focal point. The overall mood is dramatic, mysterious, and full of raw emotion and quiet intensity. Masterpiece, best quality, highly detailed, expressive and powerful.",
+        'TONY老師獨創13\n夢幻流光精靈風': "In the unique and specific signature style of artist TONY Yang. A masterpiece of romantic and ethereal digital illustration, evoking a sense of magical wonder. The artwork is defined by its masterful rendering of light, featuring a profusion of shimmering, multi-colored light particles, bokeh, glitter, and star-like sparkles that float and swirl dynamically throughout the composition. The central subject is often a graceful, stylized female figure, depicted with delicate features and a serene expression. Her form is intricately woven with flowing, translucent elements—be it a magnificent gown, her hair, or abstract wisps of light—that seem to be made of pure energy, petals, or stardust. The composition beautifully blends the figure with natural elements like blooming flowers or ethereal landscapes. The lighting is soft, luminous, and often backlit, creating a dreamy, glowing effect. The color palette is sophisticated and harmonious, typically centered around soft pastels but punctuated by the brilliant, sharp highlights of the light particles. The overall feeling is one of enchanting beauty, delicate intricacy, and a captured moment of pure magic. Masterpiece, best quality, ultra-detailed, sharp focus, emotionally resonant.",
+        'TONY老師獨創14\n奇幻疊加裝飾風': "In the unique and specific signature style of artist TONY Yang. A masterpiece of surreal narrative illustration, defined by its extreme contrast between subject and background. The central subject is a beautifully strange and whimsical character, almost like an exquisite, handcrafted artisan doll. They are rendered in a hyper-realistic, sculptural 3D style, but with an uncanny valley quality—skin like polished porcelain, hair like fine spun threads, possessing a soulful, emotive expression. This character should feel physically present and touchable. In stark contrast, this 3D figure is set against a deeply embossed and highly tactile background. The background is a maximalist, flat-perspective collage of physical materials, heavily inspired by Gustav Klimt's decorative phase. It's a dense mosaic featuring the prominent, tangible textures of cracked ceramic tiles, hammered metal inlays, intricate wood carvings, and shimmering gold leaf, all arranged in a hypnotic pattern of circles and swirls. The key is the dramatic visual and textural clash: the smooth, volumetric character popping out from the rugged, physically textured, yet graphically flat, backdrop. The atmosphere is a heartwarming, dreamlike storybook. Masterpiece, best quality, ultra-detailed, emotionally resonant, mixed-media.",
+        'TONY老師獨創15\n手作偶動畫攝影風': "In the unique and specific signature style of artist TONY Yang. A masterpiece photorealistic still from a classic stop-motion animation film, reminiscent of Laika Studios. The artwork features charming, handcrafted dolls with highly detailed and visible, tactile textures like wool, felt, burlap, and hand-knits. The characters have simple, emotive faces and are set within a rustic, natural environment. The entire scene is captured as if with a macro lens, creating a very shallow depth of field with soft, creamy bokeh that isolates the subjects beautifully. The lighting is gentle, atmospheric, and cinematic, evoking a nostalgic, heartwarming, and tender mood. It should look like a photograph of a real, miniature diorama, not a digital painting. Masterpiece, best quality, ultra-detailed, photorealistic.",
+        'TONY老師獨創18\n立體童書紙雕風': "In the unique and specific signature style of artist TONY Yang. A masterpiece of nostalgic storybook illustration, characterized by a distinct, tactile, three-dimensional papercraft or layered canvas aesthetic. All elements in the scene appear to be cut from thick, textured paper or canvas and arranged in layers to create a sense of depth and a gentle bas-relief effect. The characters are rendered in a charming, classic children's book style, with large, expressive eyes and gentle features. The color palette is soft, harmonious, and slightly desaturated, evoking a sense of warmth and nostalgia, often featuring earthy tones, muted blues, and vintage reds. The background has a visible, rich texture, like handmade paper or gessoed canvas. The lighting is soft and diffuse, casting subtle drop shadows that enhance the feeling of layered depth. The overall mood is gentle, heartwarming, and deeply narrative. Masterpiece, best quality, ultra-detailed, mixed-media, dimensional illustration.",
+        'TONY老師獨創19\n留白意境速寫風': "In the unique and specific signature style of artist TONY Yang. A masterpiece of minimalist and poetic illustration, heavily influenced by classic European storybook sketches and Japanese ink wash painting (Sumi-e). The artwork is defined by its masterful use of negative space, where large areas of the warm, off-white, textured paper are left untouched to represent vast, quiet landscapes. Forms are delineated with spare, elegant, and confident black ink linework, reminiscent of a fountain pen sketch. Over this linear foundation, a very limited and desaturated watercolor wash is applied with a light touch, primarily using shades of grey to build subtle depth and atmosphere. The key artistic feature is the 'selective color' or 'spot color' technique: the entire scene is nearly monochromatic, except for a single, small, yet impactful touch of a solitary color (like a character's scarf) that serves as the emotional and visual focal point. The overall mood is tranquil, introspective, and deeply atmospheric, conveying a sense of quiet solitude and poetic beauty. Masterpiece, best quality, highly detailed, clean, minimalist."
+    };
+    
+    const promptModules = {
+      person: {
+        title: '人 (Person)',
+        options: {
+          characterCount: { title: '人物數量', description: '決定畫面中出現的主要人物數量。', type: 'radio', default: 1, items: [1, 2, 3] },
+          gender: { title: '性別', description: '設定角色的生理性別特徵。', type: 'dropdown', default: '不指定', items: ['男性', '女性', '不指定'], en: {'男性': 'a man', '女性': 'a woman', '不指定': ''}, custom: true, placeholder: '選擇或輸入性別...' },
+          age: { title: '年齡層', description: '設定角色的視覺年齡。', type: 'dropdown', default: '成人', items: ['孩童', '青少年', '青年', '成人', '中年', '老年'], en: {'孩童': 'child', '青少年': 'teenager', '青年': 'young adult', '成人': 'adult', '中年': 'middle-aged', '老年': 'elderly'}, custom: true, placeholder: '選擇或輸入年齡...' },
+          role: { title: '角色定位', description: '角色的職業、身份或奇幻設定。', type: 'dropdown', placeholder: '選擇或輸入角色...', items: ['學生', '老師', '商務人士', '模特', '舞者', '科學家', '藝術家', '精靈', '騎士', '巫師', '機器人', '超級英雄'], custom: true },
+          hairStyle: { title: '髮型', description: '角色的髮型外觀。', type: 'dropdown', placeholder: '選擇或輸入髮型...', items: ['長直髮', '長捲髮', '短髮', '龐克頭', '辮子'], custom: true },
+          hairColor: { title: '髮色', description: '角色的頭髮顏色。', type: 'dropdown', placeholder: '選擇或輸入髮色...', items: ['黑色', '棕色', '金色', '紅色', '銀白色'], custom: true },
+          skinColor: { title: '膚色', description: '角色的皮膚顏色。', type: 'dropdown', placeholder: '選擇或輸入膚色...', items: ['白皙', '健康小麥色', '古銅色', '深棕色'], custom: true },
+          eyes: { title: '眼睛', description: '角色的眼睛顏色或特徵。', type: 'dropdown', placeholder: '選擇或輸入眼睛特徵...', items: ['藍眼睛', '綠眼睛', '棕色眼睛', '鳳眼'], custom: true },
+          accessories: { title: '飾配件 (≤4)', description: '角色穿戴的飾品或配件。', type: 'tags', limit: 4, placeholder: '新增飾品配件...', items: ['眼鏡', '帽子', '項鍊', '耳環', '手錶', '圍巾'] },
+          expression: { title: '表情', description: '角色的臉部情緒表達。', type: 'dropdown', default: '微笑', items: ['微笑', '嚴肅', '自信', '悲傷', '驚訝'], en: {'微笑': 'smiling', '嚴肅': 'serious expression', '自信': 'confident expression', '悲傷': 'sad expression', '驚訝': 'surprised expression'}, custom: true },
+          pose: { title: '姿態', description: '角色的身體姿勢。', type: 'dropdown', default: '站立', items: ['站立', '坐著', '走路', '跑步', '揮手', '跳舞'], en: {'站立': 'standing', '坐著': 'sitting', '走路': 'walking', '跑步': 'running', '揮手': 'waving', '跳舞': 'dancing'}, custom: true },
+        }
+      },
+      object: {
+        title: '物 (Object)',
+        options: {
+          objectCount: { title: '物品數量', description: '決定畫面中出現的關鍵物品數量。', type: 'radio', default: 1, items: [1, 2, 3] },
+          name: { title: '主題名稱', description: '具體描述物品的名稱與樣貌。', type: 'text', placeholder: '例: 紅色雨傘、陶瓷咖啡杯' },
+          type: { title: '主題類型 (≤3)', description: '物品的分類，例如動物、植物等。', type: 'tags', limit: 3, placeholder: '新增類型...', items: ['動物', '植物', '產品', '食物', '交通工具', '符號', '家具', '樂器'] },
+          features: { title: '特徵', description: '物品の材質、風格或狀態。', type: 'tags', placeholder: '新增特徵...', items: ['復古', '金屬', '木製', '透明', '巨大', '迷你', '發光的'] },
+        }
+      },
+      scene: {
+        title: '境 (Scene)',
+        options: {
+          category: { title: '場景類別', description: '選擇場景的大致分類，例如室內或戶外。', type: 'dropdown', placeholder: '選擇類別...', items: ['室內', '戶外', '城市', '自然', '幻想', '科幻', '歷史', '棚拍'], custom: true },
+          specific: { title: '具體場景', description: '更明確的地點或環境。', type: 'dropdown', placeholder: '選擇或輸入場景...', items: ['咖啡廳', '圖書館', '森林', '海灘', '賽博龐克都市', '太空站', '古城堡'], custom: true },
+          time: { title: '時間/季節', description: '故事發生的時間點或季節感。', type: 'dropdown', placeholder: '選擇時間...', items: ['清晨', '黃昏', '夜晚', '白天', '春夏', '秋冬', 'Golden Hour', 'Blue Hour'], custom: true },
+          weather: { title: '天氣/環境', description: '場景中的天氣狀況。', type: 'dropdown', placeholder: '選擇天氣...', items: ['晴天', '多雲', '雨天', '下雪', '有霧', '暴風雨', '霓虹雨'], custom: true },
+          atmosphere: { title: '氛圍 (≤8)', description: '營造畫面的整體情緒與感覺。', type: 'tags', limit: 8, placeholder: '新增氛圍...', items: ['浪漫', '神秘', '舒適', '夢幻', '電影感', '懷舊', '未來感', '史詩感'] },
+        }
+      },
+      advanced: {
+        title: '進階設定',
+        options: {
+          drawingTechnique: { title: '藝術媒材與技法 (≤8)', description: '選擇繪畫的材質與表現方式，例如油畫、水彩或數位繪圖。', type: 'tags', limit: 8, placeholder: '新增技法...', items: ['油畫', '水彩', '素描', '壓克力', '粉彩', '版畫', '數位繪畫', '浮世繪', '敦煌壁畫', '3D動畫'], en: {'3D動畫': '3D animation'} },
+          composition: { title: '畫面構圖與視角 (≤8)', description: '安排畫面元素的結構與觀看角度，例如三分法或黃金比例。', type: 'tags', limit: 8, placeholder: '新增構圖...', items: ['三分法', '黃金比例', '對稱', '不對稱', '引導線', '框中框', '鳥瞰', '仰角', '特寫', '負空間'] },
+          photography: { title: '光影與鏡頭效果 (≤8)', description: '模擬攝影中的光線與特殊鏡頭效果，創造特定氛圍。', type: 'tags', limit: 8, placeholder: '新增技巧...', items: ['景深', '長曝光', '動態模糊', '散景', '逆光', '剪影', '輪廓光', '廣角', '微距', '魚眼'] },
+        }
+      },
+      output: {
+        title: '輸出設定',
+        options: {
+          aspectRatio: { title: '長寬比', description: '設定最終生成圖片的寬高比例。', type: 'dropdown', default: '9:16', items: ['9:16', '16:9', '1:1', '4:3', '3:2'], custom: false, placeholder: '選擇長寬比...' },
+          textOverlay: { title: '文字選項 (英文)', description: '決定是否在圖片上添加文字。', type: 'radio', default: '不加文字', items: ['AI自動生成', '不加文字', '自行撰寫'] },
+          customText: { title: '自訂文字', description: '請輸入您想添加的英文文字。', type: 'text', placeholder: 'Enter English text...' },
+        }
+      }
+    };
+
+    // --- GLOBAL STATE & DOM ELEMENTS ---
+    let state;
+    let mainTheme = '';
+    let selectedStyle = null;
+    let generatedImages = [];
+    let styleRecommendations = [];
+    
+    // Timers
+    let themeInputDebounce;
+    let objectNameInputDebounce = {};
+
+    // DOM Elements
+    const mainThemeInput = document.getElementById('mainThemeInput');
+    const styleSelectionArea = document.getElementById('style-selection-area');
+    const generateAllBtn = document.getElementById('generateAllBtn');
+    const generateAllBtnText = document.getElementById('generateAllBtnText');
+    
+    const personModuleContainer = document.getElementById('person-module');
+    const objectModuleContainer = document.getElementById('object-module');
+    const sceneModuleContainer = document.getElementById('scene-module');
+    const advancedModuleContainer = document.getElementById('advanced-module');
+    const outputModuleContainer = document.getElementById('output-module');
+    
+    const finalPromptEnElem = document.getElementById('finalPromptEn');
+    const finalPromptZhElem = document.getElementById('finalPromptZh');
+    const copyEnBtn = document.getElementById('copyEnBtn');
+    const copyZhBtn = document.getElementById('copyZhBtn');
+    const errorMessageElem = document.getElementById('error-message');
+    const generationButtonsContainer = document.getElementById('generation-buttons');
+    const imageGridContainer = document.getElementById('image-grid-container');
+
+    const modalOverlay = document.getElementById('modal-overlay');
+    const modalTitle = document.getElementById('modal-title');
+    const modalText = document.getElementById('modal-text');
+    const modalLoaderContainer = modalOverlay.querySelector('.loader-container');
+
+
+    // --- HELPER & API FUNCTIONS ---
+    const parseJsonResponse = (text) => {
+        try {
+            const jsonMatch = text.match(/(\[[\s\S]*\]|\{[\s\S]*\})/);
+            if (jsonMatch && jsonMatch[0]) return JSON.parse(jsonMatch[0]);
+            return JSON.parse(text);
+        } catch (e) {
+            console.error("JSON parsing error:", e, "Original text:", text);
+            return null;
+        }
+    };
+
+    const fetchWithRetry = (url, options, retries = 3, backoff = 1000) => {
+        return new Promise((resolve, reject) => {
+            const attempt = async (retryCount, delay) => {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) {
+                        if (response.status === 429 || response.status >= 500) {
+                            if (retryCount > 0) setTimeout(() => attempt(retryCount - 1, delay * 2), delay);
+                            else reject(new Error(`API 請求失敗: ${response.status}`));
+                        } else reject(new Error(`API 請求失敗: ${response.status}`));
+                    } else resolve(response.json());
+                } catch (error) {
+                    if (retryCount > 0) setTimeout(() => attempt(retryCount - 1, delay * 2), delay);
+                    else reject(error);
+                }
+            };
+            attempt(retries, backoff);
+        });
+    };
+    
+    // --- AI API Calls ---
+    async function callGenerativeAPI(prompt) {
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+        const payload = { contents: [{ parts: [{ text: prompt }] }] };
+        try {
+            const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            if (!response.ok) throw new Error(`API request failed: ${response.status}`);
+            const result = await response.json();
+            const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (jsonText) return parseJsonResponse(jsonText);
+            throw new Error("Invalid response from API");
+        } catch (error) {
+            console.error("AI suggestion failed:", error);
+            return null;
+        }
+    }
+
+    const getAiCharacterSuggestions = (role) => callGenerativeAPI(`為一個角色「${role}」建議一個典型的髮型、髮色、膚色、眼睛特徵、飾配件(最多4個)、表情和姿態。請只用繁體中文回答一個 JSON 物件，不要包含任何 \`\`\`json \`\`\` 標記或其他文字。JSON 結構如下: { "hairStyle": "...", "hairColor": "...", "skinColor": "...", "eyes": "...", "accessories": ["..."], "expression": "...", "pose": "..." }`);
+    const getAiObjectSuggestions = (objectName) => callGenerativeAPI(`為一個物品「${objectName}」建議一個主題類型(最多3個)和一些相關的特徵。請只用繁體中文回答一個 JSON 物件，不要包含任何 \`\`\`json \`\`\` 標記或其他文字。JSON 結構如下: { "type": ["..."], "features": ["..."] }`);
+    const getAiSceneSuggestions = (sceneCategory) => callGenerativeAPI(`為一個場景類別「${sceneCategory}」建議一個具體的場景、時間/季節、天氣/環境、以及氛圍(最多8個)。請只用繁體中文回答一個 JSON 物件，不要包含任何 \`\`\`json \`\`\` 標記或其他文字。JSON 結構如下: { "specific": "...", "time": "...", "weather": "...", "atmosphere": ["..."] }`);
+    const getAiTextSuggestion = async (theme) => {
+        if (!theme || theme.trim() === '') return null;
+        const result = await callGenerativeAPI(`Based on the theme "${theme}", generate a short, artistic, and relevant title or phrase in English (max 5 words) to be overlaid on the image. Respond with a single JSON object like {"text": "Your suggested text"}. Do not include any other text or markdown.`);
+        return result?.text || null;
+    };
+    const getAiStyleSuggestions = async (theme) => {
+        const generalStyles = artStyles.filter(s => !s.name.startsWith('TONY老師獨創'));
+        const tonyStyles = artStyles.filter(s => s.name.startsWith('TONY老師獨創'));
+        const generalStyleListForPrompt = generalStyles.map(s => `- ${s.name.replace(/\n/g, ' ')}`).join('\n');
+        const tonyStyleListForPrompt = tonyStyles.map(s => `- ${s.name.replace(/\n/g, ' ')}`).join('\n');
+        const prompt = `使用者想繪製一個主題：「${theme}」。\n\n你的任務是分兩步驟，為他推薦總共六種最適合的風格。\n針對每一種推薦的風格，請提供一句（約30-50字）精簡且吸引人的推薦理由。\n\n步驟 1: 從「通用風格列表」中，挑選出最適合主題的 **三種** 風格。\n步驟 2: 從「TONY獨創風格列表」中，挑選出最適合主題的 **三種** 風格。\n\n請將這六種推薦風格合併成一個 JSON 陣列回傳，不要包含任何 \`\`\`json \`\`\` 標記或其他文字。\n\n通用風格列表:\n${generalStyleListForPrompt}\n\nTONY獨創風格列表:\n${tonyStyleListForPrompt}\n\nJSON 結構範例:\n[\n  { "name": "通用風格A", "reason": "推薦理由..." },\n  { "name": "TONY獨創風格X", "reason": "推薦理由..." }\n]`;
+        const parsedJson = await callGenerativeAPI(prompt);
+        if (Array.isArray(parsedJson)) {
+            return parsedJson.map(rec => {
+                const foundStyle = artStyles.find(style => style.name.replace(/\n/g, ' ') === rec.name.replace(/\n/g, ' '));
+                return { ...rec, name: foundStyle ? foundStyle.name : rec.name };
+            });
+        }
+        return parsedJson;
+    };
+    const getAiGlobalSuggestions = (theme, style) => callGenerativeAPI(`根據以下主題和藝術風格，生成一個詳細的 AI 圖像提示詞設定。\n主題：「${theme}」\n藝術風格：「${style.name} (${style.en})」\n\n請完全沉浸在「${style.name}」的風格中進行聯想。例如，如果風格是賽博龐克，人物可能是改造人，場景可能是霓虹雨夜的都市。如果風格是浮世繪，構圖和用色都要有相應的特色。\n請只用繁體中文回答一個 JSON 物件，不要包含任何 \`\`\`json \`\`\` 標記或其他文字。人數隨機決定 1 到 2 位。物品數量隨機決定 1 到 2 個。在 'advanced' 設定中，請根據所選風格推薦合適的繪圖技法、構圖和攝影技巧。\n\nJSON 結構如下:\n{\n    "person": { "characterCount": number, "characters": [ { "gender": string, "age": string, "role": string, "hairStyle": string, "hairColor": string, "skinColor": string, "eyes": string, "accessories": [string], "expression": string, "pose": string } ] },\n    "object": { "objectCount": number, "objects": [ { "type": [string], "name": string, "features": [string] } ] },\n    "scene": { "category": string, "specific": string, "time": string, "weather": string, "atmosphere": [string] },\n    "advanced": { "drawingTechnique": [string], "composition": [string], "photography": [string] },\n    "output": { "aspectRatio": string }\n}`);
+
+    const generateImagesAPI = async (prompt, sampleCount) => {
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent?key=${apiKey}`;
+        const allImages = [];
+        for (let i = 0; i < sampleCount; i++) {
+            const payload = {
+                contents: [{ parts: [{ text: `${prompt} --seed ${Math.floor(Math.random() * 1000000)}` }] }],
+                generationConfig: { responseModalities: ['IMAGE'] },
+            };
+            try {
+                const result = await fetchWithRetry(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                const base64Data = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData?.data;
+                if (base64Data) allImages.push(`data:image/png;base64,${base64Data}`);
+                else console.warn(`API call ${i + 1} did not return valid image data.`, result);
+            } catch (error) {
+                console.error(`Image generation failed (image ${i + 1}):`, error);
+                throw error;
+            }
+        }
+        if (allImages.length === 0) throw new Error("API did not return any valid image data.");
+        return allImages;
+    };
+    
+    // --- STATE MANAGEMENT ---
+    const createDefaultCharacter = () => {
+        const personOptions = promptModules.person.options;
+        return { gender: personOptions.gender.default, age: personOptions.age.default, role: '', hairStyle: '', hairColor: '', skinColor: '', eyes: '', accessories: [], expression: personOptions.expression.default, pose: personOptions.pose.default };
+    };
+    const createDefaultObject = () => ({ name: '', type: [], features: [] });
+
+    const initializeState = () => {
+        state = {};
+        ['scene', 'advanced', 'output'].forEach(module => {
+            state[module] = {};
+            for (const option in promptModules[module].options) {
+                state[module][option] = promptModules[module].options[option].type === 'tags' ? [] : (promptModules[module].options[option].default || '');
+            }
+        });
+        state.person = { characterCount: 1, characters: [createDefaultCharacter()] };
+        state.object = { objectCount: 1, objects: [createDefaultObject()] };
+        state.output.customText = '';
+        updateAllUI();
+    };
+
+    function handleStateChange(module, option, value, index = null, rerender = true) {
+        if (module === 'person' && index !== null) {
+            state.person.characters[index][option] = value;
+        } else if (module === 'person' && option === 'characterCount') {
+            const newCount = value;
+            const currentCount = state.person.characters.length;
+            if (newCount > currentCount) {
+                for (let i = 0; i < newCount - currentCount; i++) state.person.characters.push(createDefaultCharacter());
+            } else {
+                state.person.characters.length = newCount;
+            }
+            state.person.characterCount = newCount;
+        } else if (module === 'object' && index !== null) {
+            state.object.objects[index][option] = value;
+        } else if (module === 'object' && option === 'objectCount') {
+            const newCount = value;
+            const currentCount = state.object.objects.length;
+            if (newCount > currentCount) {
+                for (let i = 0; i < newCount - currentCount; i++) state.object.objects.push(createDefaultObject());
+            } else {
+                state.object.objects.length = newCount;
+            }
+            state.object.objectCount = newCount;
+        } else {
+            state[module][option] = value;
+        }
+
+        if (rerender) {
+            updateAllUI();
+        }
+    }
+
+    // --- UI RENDERING ---
+    // ... (All render functions will go here)
+    const renderTeacherGuide = (text) => `<div class="bg-yellow-500/10 border-l-4 border-yellow-400 text-yellow-200 p-4 rounded-r-lg mb-6 flex items-start gap-4">${Icons.LightbulbIcon}<div><p class="font-bold">TONY楊老師的指引</p><p class="text-sm text-yellow-300/90">${text}</p></div></div>`;
+    const renderFieldWrapper = (title, description, content) => `<div><label class="text-sm sm:text-base font-semibold text-gray-300 mb-1 block">${title}</label>${description ? `<p class="text-xs text-gray-400 mb-2">${description}</p>` : ''}${content}</div>`;
+    
+    // ... UI rendering functions ...
+    function renderRadioGroup(items, selected, dataset) {
+        return `<div class="flex flex-wrap gap-2">${items.map(item => `<button ${dataset} data-value="${item}" class="px-4 py-2 text-sm font-semibold rounded-full transition-all duration-200 ease-in-out transform hover:scale-105 ${selected === item ? 'bg-yellow-400 text-black shadow-md' : 'bg-gray-700 text-gray-200 hover:bg-gray-600'}">${item}</button>`).join('')}</div>`;
+    }
+
+    function renderDropdown(items, selected, placeholder, custom, dataset) {
+        const id = `dropdown-${Math.random().toString(36).substr(2, 9)}`;
+        return `
+            <div class="relative" id="${id}">
+                <button data-action="toggle-dropdown" class="w-full bg-gray-900/70 border border-gray-600 rounded-lg py-2 px-4 text-left flex justify-between items-center focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                    <span class="${selected ? 'text-white' : 'text-gray-400'}">${selected || placeholder}</span>
+                    ${Icons.ChevronDown}
+                </button>
+                <div class="absolute z-10 w-full mt-1 bg-gray-800 border border-gray-700 rounded-lg shadow-xl max-h-60 overflow-y-auto hidden">
+                    ${items.map(item => `<a ${dataset} data-value="${item}" class="block px-4 py-2 text-white hover:bg-yellow-500/20 cursor-pointer">${item}</a>`).join('')}
+                    ${custom ? `<input type="text" ${dataset} data-custom="true" placeholder="輸入自訂值後按 Enter" class="w-full bg-gray-900 px-4 py-2 border-t border-gray-700 focus:outline-none text-white placeholder-gray-500"/>` : ''}
+                </div>
+            </div>
+        `;
+    }
+
+    function renderTagInput(items, selected, placeholder, limit, dataset) {
+        const id = `tag-input-${Math.random().toString(36).substr(2, 9)}`;
+        const hasReachedLimit = limit && selected.length >= limit;
+        return `
+            <div id="${id}">
+                <div class="flex flex-wrap gap-2 mb-2 tag-container">
+                    ${(selected || []).map(tag => `
+                        <div class="bg-yellow-400 text-black text-sm font-semibold px-3 py-1 rounded-full flex items-center gap-2">
+                            <span>${tag}</span>
+                            <button ${dataset} data-action="remove-tag" data-value="${tag}" class="bg-black/20 rounded-full p-0.5 hover:bg-black/40">${Icons.XIcon}</button>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="relative">
+                    <input type="text" placeholder="${hasReachedLimit ? '已達數量上限' : placeholder}" ${hasReachedLimit ? 'disabled' : ''} 
+                           class="w-full bg-gray-900/70 border border-gray-600 rounded-lg py-2 px-4 focus:outline-none focus:ring-2 focus:ring-yellow-500 text-white placeholder-gray-500 transition-all disabled:bg-gray-800"
+                           ${dataset} data-action="input">
+                    <div class="absolute z-10 w-full mt-1 bg-gray-800 border border-gray-700 rounded-lg shadow-xl max-h-48 overflow-y-auto hidden dropdown-menu">
+                         ${items.filter(i => !(selected || []).includes(i)).map(item => `<a ${dataset} data-action="add-tag" data-value="${item}" class="block px-4 py-2 text-white hover:bg-yellow-500/20 cursor-pointer">${item}</a>`).join('')}
+                    </div>
+                </div>
+                ${hasReachedLimit ? `<p class="text-red-400 text-xs mt-1">最多選擇 ${limit} 項。</p>` : ''}
+            </div>
+        `;
+    }
+
+    function renderModule(container, moduleKey, contentRenderer) {
+        const moduleConfig = promptModules[moduleKey];
+        container.innerHTML = `
+            <h3 class="text-lg sm:text-xl font-bold text-yellow-400 mb-5 border-b-2 border-yellow-400/20 pb-2">${moduleConfig.title}</h3>
+            <div class="space-y-6 relative">${contentRenderer()}</div>
+        `;
+    }
+    
+    function renderPersonModule() {
+        let content = renderTeacherGuide("先決定人數，再細膩刻畫每個角色的特徵，AI更能精準生成您腦中的畫面。");
+        const { characterCount } = promptModules.person.options;
+        content += renderFieldWrapper(characterCount.title, characterCount.description, renderRadioGroup(characterCount.items, state.person.characterCount, 'data-module="person" data-option="characterCount"'));
+        content += '<hr class="border-gray-700" />';
+        content += state.person.characters.map((char, index) => {
+            let charContent = `<h4 class="font-bold text-lg text-yellow-300">人物 ${index + 1}</h4>`;
+            charContent += Object.entries(promptModules.person.options).map(([key, config]) => {
+                if (key === 'characterCount') return '';
+                const dataset = `data-module="person" data-option="${key}" data-index="${index}"`;
+                let fieldHtml = '';
+                if (config.type === 'dropdown') {
+                    fieldHtml = renderDropdown(config.items, char[key], config.placeholder, config.custom, dataset);
+                } else if (config.type === 'tags') {
+                    fieldHtml = renderTagInput(config.items, char[key], config.placeholder, config.limit, dataset);
+                }
+                return renderFieldWrapper(config.title, config.description, fieldHtml);
+            }).join('');
+            return `<div class="relative border border-gray-700 rounded-lg p-4 space-y-4 bg-gray-900/30 overflow-hidden" data-char-index="${index}">${charContent}</div>`;
+        }).join('');
+        personModuleContainer.innerHTML = `
+            <h3 class="text-lg sm:text-xl font-bold text-yellow-400 mb-5 border-b-2 border-yellow-400/20 pb-2">${promptModules.person.title}</h3>
+            <div class="space-y-6 relative">${content}</div>
+        `;
+    }
+
+    function renderObjectModule() {
+        let content = renderTeacherGuide("明確的物品名稱是關鍵第一步，AI會根據名稱智慧推薦類型與特徵，加速您的創作流程。");
+        const { objectCount } = promptModules.object.options;
+        content += renderFieldWrapper(objectCount.title, objectCount.description, renderRadioGroup(objectCount.items, state.object.objectCount, 'data-module="object" data-option="objectCount"'));
+        content += '<hr class="border-gray-700" />';
+        content += state.object.objects.map((obj, index) => {
+            let objContent = `<h4 class="font-bold text-lg text-yellow-300">物品 ${index + 1}</h4>`;
+            objContent += Object.entries(promptModules.object.options).map(([key, config]) => {
+                if (key === 'objectCount') return '';
+                const dataset = `data-module="object" data-option="${key}" data-index="${index}"`;
+                let fieldHtml = '';
+                if (config.type === 'text') {
+                    fieldHtml = `<input type="text" placeholder="${config.placeholder}" value="${obj.name}" ${dataset} class="w-full bg-gray-900/70 border border-gray-600 rounded-lg py-2 px-4 focus:outline-none focus:ring-2 focus:ring-yellow-500 text-white"/>`;
+                } else if (config.type === 'tags') {
+                    fieldHtml = renderTagInput(config.items, obj[key], config.placeholder, config.limit, dataset);
+                }
+                return renderFieldWrapper(config.title, config.description, fieldHtml);
+            }).join('');
+            return `<div class="relative border border-gray-700 rounded-lg p-4 space-y-4 bg-gray-900/30 overflow-hidden" data-obj-index="${index}">${objContent}</div>`;
+        }).join('');
+        objectModuleContainer.innerHTML = `
+            <h3 class="text-lg sm:text-xl font-bold text-yellow-400 mb-5 border-b-2 border-yellow-400/20 pb-2">${promptModules.object.title}</h3>
+            <div class="space-y-6 relative">${content}</div>
+        `;
+    }
+
+    function renderSingleModule(container, moduleKey, guideText) {
+        let content = renderTeacherGuide(guideText);
+        content += Object.entries(promptModules[moduleKey].options).map(([key, config]) => {
+            const dataset = `data-module="${moduleKey}" data-option="${key}"`;
+            let fieldHtml = '';
+            if (config.type === 'dropdown') fieldHtml = renderDropdown(config.items, state[moduleKey][key], config.placeholder, config.custom, dataset);
+            else if (config.type === 'tags') fieldHtml = renderTagInput(config.items, state[moduleKey][key], config.placeholder, config.limit, dataset);
+            else if (config.type === 'radio') fieldHtml = renderRadioGroup(config.items, state[moduleKey][key], dataset);
+            else if (config.type === 'text') fieldHtml = `<input type="text" placeholder="${config.placeholder}" value="${state[moduleKey][key] || ''}" ${dataset} class="w-full bg-gray-900/70 border border-gray-600 rounded-lg py-2 px-4 focus:outline-none focus:ring-2 focus:ring-yellow-500 text-white"/>`;
+            
+            // Special handling for customText conditional visibility
+            if (moduleKey === 'output' && key === 'customText') {
+                 return `<div class="custom-text-wrapper ${state.output.textOverlay === '不加文字' ? 'hidden' : ''}">${renderFieldWrapper(config.title, config.description, fieldHtml)}</div>`;
+            }
+
+            return renderFieldWrapper(config.title, config.description, fieldHtml);
+        }).join('');
+
+        container.innerHTML = `
+            <h3 class="text-lg sm:text-xl font-bold text-yellow-400 mb-5 border-b-2 border-yellow-400/20 pb-2">${promptModules[moduleKey].title}</h3>
+            <div class="space-y-6 relative">${content}</div>
+        `;
+    }
+    
+    function renderStyleRecommender(recommendations, isLoading) {
+        if (isLoading) {
+            return `
+                <div class="flex flex-col justify-center items-center text-center h-64 bg-gray-900/50 rounded-lg">
+                    <div class="loader" style="width:48px; height:48px; border-width: 4px;"></div>
+                    <p class="mt-4 text-yellow-300 font-semibold">AI 正在為您分析主題並推薦風格...</p>
+                    <p class="text-gray-400 text-sm mt-1">請稍候片刻</p>
+                </div>`;
+        }
+        if (!recommendations || recommendations.length === 0) return '';
+        
+        return `
+            <div>
+                <h4 class="text-md sm:text-lg font-semibold text-yellow-200 mb-4 text-center">AI 智慧推薦風格</h4>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
+                    ${recommendations.map(style => `
+                        <div data-style-name="${style.name}" class="style-card bg-gray-800 rounded-xl overflow-hidden cursor-pointer border-2 transition-all duration-300 ${selectedStyle?.name === style.name ? 'border-yellow-400 scale-105 shadow-lg shadow-yellow-500/20' : 'border-gray-700 hover:border-yellow-500/50'}">
+                            <div class="aspect-[2/3] relative">
+                                <img src="${style.img}" alt="${style.name}" class="w-full h-full object-cover" />
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                                <p class="absolute bottom-2 left-2 right-2 text-center text-white font-bold text-sm leading-tight whitespace-pre-line">${style.name}</p>
+                            </div>
+                            <div class="p-4 bg-gray-800">
+                                <p class="text-sm text-gray-300 leading-relaxed h-24 overflow-y-auto">${style.reason}</p>
+                            </div>
+                        </div>`).join('')}
+                </div>
+            </div>`;
+    }
+
+    function renderAllStyles() {
+        return `
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
+            ${artStyles.map(style => `
+                <div data-style-name="${style.name}" class="style-card relative rounded-lg overflow-hidden cursor-pointer aspect-[2/3] border-4 transition-all duration-300 ${selectedStyle?.name === style.name ? 'border-yellow-400 shadow-2xl shadow-yellow-500/30' : 'border-transparent hover:border-yellow-500/50'}">
+                    <img src="${style.img}" alt="${style.name}" class="w-full h-full object-cover" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                    <p class="absolute bottom-2 left-2 right-2 text-center text-white font-bold text-sm leading-tight whitespace-pre-line">${style.name}</p>
+                </div>`).join('')}
+            </div>`;
+    }
+
+    function renderStyleSelectionArea(isRecommending, showAllStyles) {
+        let content = '';
+        if (mainTheme.trim().length < 2) {
+            content = `<div class="text-center h-48 flex items-center justify-center bg-gray-900/50 rounded-lg"><p class="text-gray-400">請先在上方輸入主題 (至少 2 個字)，AI 將會為您推薦合適的風格。</p></div>`;
+        } else if (showAllStyles) {
+            content = renderAllStyles();
+            if (styleRecommendations.length > 0) {
+                 content = `<div class="text-center mb-6"><button id="backToRecsBtn" class="text-yellow-400 hover:text-yellow-300 font-semibold transition-colors duration-200">&larr; 返回 AI 推薦風格</button></div>` + content;
+            }
+        } else {
+            content = renderStyleRecommender(styleRecommendations, isRecommending);
+            if (!isRecommending) {
+                content += `<div class="text-center mt-8"><button id="showAllStylesBtn" class="text-yellow-400 hover:text-yellow-300 font-semibold transition-colors duration-200">或查看全部 ${artStyles.length} 種風格 &rarr;</button></div>`;
+            }
+        }
+        styleSelectionArea.innerHTML = content;
+    }
+
+    function renderPrompts() {
+        // This function will be called by updateAllUI
+    }
+
+    function renderGenerationButtons() {
+        let content;
+        if (generatedImages.length === 0) {
+            content = `
+                <button id="generateImagesBtn" class="w-full sm:w-auto flex items-center justify-center gap-3 bg-yellow-400 hover:bg-yellow-500 text-black font-bold py-3 px-12 rounded-lg transition-all duration-300 text-lg shadow-lg hover:shadow-yellow-400/30 transform hover:scale-105 disabled:bg-gray-600 disabled:cursor-not-allowed">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.5L15.232 5.232z" /></svg>
+                    <span>一鍵生成 (4張)</span>
+                </button>`;
+        } else {
+            content = `
+                <button id="generateImagesBtn" class="w-full sm:w-auto flex items-center justify-center gap-3 bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-12 rounded-lg transition-all duration-300 text-lg shadow-lg hover:shadow-green-500/30 transform hover:scale-105 disabled:bg-gray-600 disabled:cursor-not-allowed">
+                    ${Icons.RefreshIcon}
+                    <span>重新生成全部</span>
+                </button>
+                <button id="downloadAllBtn" class="w-full sm:w-auto flex items-center justify-center gap-3 bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-12 rounded-lg transition-all duration-300 text-lg shadow-lg hover:shadow-blue-500/30 transform hover:scale-105 disabled:bg-gray-600">
+                    ${Icons.DownloadIcon}
+                    <span>一鍵下載</span>
+                </button>`;
+        }
+        generationButtonsContainer.innerHTML = content;
+    }
+    
+    function renderImageGrid(isLoading, regeneratingIndex = null) {
+        const ar = state.output.aspectRatio;
+        const [w, h] = ar ? ar.split(':').map(Number) : [9, 16];
+        const ratio = (w && h) ? w / h : 9 / 16;
+        const aspectRatioClass = ratio > 1.2 ? 'aspect-video' : (ratio < 0.8 ? 'aspect-[9/16]' : 'aspect-square');
+        
+        let content = '';
+        if (isLoading || generatedImages.length > 0) {
+            content += `<h2 class="text-2xl font-bold text-white text-center mb-8">魔法生成結果</h2>`;
+        }
+
+        content += `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">`;
+        if (isLoading) {
+            content += [...Array(4)].map(() => `
+                <div class="${aspectRatioClass} bg-gray-800 rounded-lg flex items-center justify-center animate-pulse">
+                    <div class="loader" style="width:48px; height:48px; border-width: 4px;"></div>
+                </div>`).join('');
+        } else {
+            content += generatedImages.map((src, i) => `
+                <div class="relative group ${aspectRatioClass} rounded-lg overflow-hidden shadow-2xl border-2 border-transparent hover:border-yellow-400 transition-all">
+                    <img src="${src}" alt="Generated image ${i + 1}" class="w-full h-full object-cover" />
+                    ${regeneratingIndex === i ? `<div class="absolute inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center"><div class="loader" style="width:48px; height:48px; border-width: 4px;"></div></div>` : ''}
+                    <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button data-action="regenerate-single" data-index="${i}" ${regeneratingIndex !== null ? 'disabled' : ''} class="p-2 bg-black/60 hover:bg-black/80 rounded-full text-white disabled:opacity-50 disabled:cursor-not-allowed">
+                            ${Icons.RefreshIcon}
+                        </button>
+                    </div>
+                </div>`).join('');
+        }
+        content += `</div>`;
+        imageGridContainer.innerHTML = content;
+    }
+    
+    // --- UI UPDATE ---
+    function updateAllUI() {
+        // Render modules
+        renderPersonModule();
+        renderObjectModule();
+        renderSingleModule(sceneModuleContainer, 'scene', "從大的場景類別著手，AI會為您聯想相關的細節，讓您的故事場景更豐富、更具體。");
+        renderSingleModule(advancedModuleContainer, 'advanced', "善用這些專業術語，能讓您的作品在藝術性與專業度上提升一個檔次，彷彿大師親手操刀。");
+        renderSingleModule(outputModuleContainer, 'output', "設定圖片的最終呈現方式，包括尺寸比例與是否加上點睛的文字。");
+        
+        // Update prompts
+        const { finalPrompt, finalPromptZh } = generatePrompts();
+        finalPromptEnElem.innerHTML = finalPrompt || `<span class="text-gray-500">請在上方完成「創意起點」設定...</span>`;
+        finalPromptZhElem.innerHTML = finalPromptZh || `<span class="text-gray-500">請在上方完成「創意起點」設定...</span>`;
+
+        // Update buttons
+        renderGenerationButtons();
+        
+        // Update other UI elements based on state
+        document.querySelectorAll('.style-card').forEach(card => {
+            card.classList.toggle('border-yellow-400', card.dataset.styleName === selectedStyle?.name);
+            card.classList.toggle('scale-105', card.dataset.styleName === selectedStyle?.name);
+            card.classList.toggle('shadow-lg', card.dataset.styleName === selectedStyle?.name);
+            card.classList.toggle('shadow-yellow-500/20', card.dataset.styleName === selectedStyle?.name);
+        });
+    }
+
+    // --- EVENT HANDLERS ---
+    function handleThemeChange(e) {
+        mainTheme = e.target.value;
+        selectedStyle = null;
+        styleRecommendations = [];
+        clearTimeout(themeInputDebounce);
+        
+        const isThemeValid = mainTheme.trim().length >= 2;
+        renderStyleSelectionArea(!isThemeValid, false);
+
+        if (!isThemeValid) return;
+
+        themeInputDebounce = setTimeout(async () => {
+            try {
+                const recommendations = await getAiStyleSuggestions(mainTheme);
+                if (recommendations && Array.isArray(recommendations) && recommendations.length > 0) {
+                    styleRecommendations = recommendations.map(rec => {
+                        const style = artStyles.find(s => s.name === rec.name);
+                        return style ? { ...style, reason: rec.reason } : null;
+                    }).filter(Boolean);
+                    renderStyleSelectionArea(false, false);
+                } else {
+                    renderStyleSelectionArea(false, true);
+                }
+            } catch (error) {
+                console.error("AI style suggestion failed:", error);
+                renderStyleSelectionArea(false, true);
+            }
+        }, 1200);
+    }
+    
+    function showModal(title, text, showLoader = true) {
+        modalTitle.textContent = title;
+        modalText.textContent = text;
+        modalLoaderContainer.innerHTML = showLoader ? `<div class="loader" style="width:64px; height:64px; border-width: 5px;"></div>` : '';
+        modalOverlay.classList.remove('hidden');
+        modalOverlay.classList.add('flex');
+    }
+
+    function hideModal() {
+        modalOverlay.classList.add('hidden');
+        modalOverlay.classList.remove('flex');
+    }
+
+    function showError(message) {
+        errorMessageElem.textContent = message;
+        errorMessageElem.classList.remove('hidden');
+    }
+
+    function hideError() {
+        errorMessageElem.classList.add('hidden');
+    }
+
+    function generatePrompts() {
+        const { person, object: o, scene: s, advanced: adv, output: out } = state;
+        const getAspectRatioTextEn = (ar) => {
+            if (!ar) return '';
+            const [w, h] = ar.split(':').map(Number);
+            if (isNaN(w) || isNaN(h) || h === 0) return 'A square 1:1 aspect ratio image.';
+            const ratio = w / h;
+            if (ratio > 1.2) return `A cinematic widescreen ${ar} aspect ratio image.`;
+            if (ratio < 0.8) return `A vertical portrait ${ar} aspect ratio image.`;
+            return `A square ${ar} aspect ratio image.`;
+        };
+        const personDescriptionsEn = person.characters.map(p => [promptModules.person.options.gender.en[p.gender] || p.gender, promptModules.person.options.age.en[p.age] || p.age, p.role, p.hairStyle, p.hairColor && `${p.hairColor} hair`, p.skinColor && `${p.skinColor} skin`, p.eyes, p.accessories?.length > 0 ? `wearing ${p.accessories.join(' and ')}` : null, promptModules.person.options.expression.en[p.expression] || p.expression, promptModules.person.options.pose.en[p.pose] || p.pose].filter(Boolean).join(', '));
+        const personPartsEn = personDescriptionsEn.join(' and ');
+        const objectDescriptionsEn = o.objects.map(obj => [obj.name, obj.type.join(', '), obj.features.join(' ')].filter(Boolean).join(', ')).filter(Boolean);
+        const objectPartEn = objectDescriptionsEn.join(' and ');
+        const scenePartEn = [s.specific || s.category, s.time, s.weather, s.atmosphere.join(' ') + (s.atmosphere.length > 0 ? ' atmosphere' : '')].filter(Boolean).join(', ');
+        const advancedPartsEn = [adv.drawingTechnique.join(', '), adv.composition.join(', '), adv.photography.join(', ')].filter(Boolean).join(', ');
+        const textPartEn = out.textOverlay !== '不加文字' && out.customText ? `typography, text overlay that says "${out.customText}"` : '';
+        const qualityEnhancer = styleEnhancers[selectedStyle?.name] || styleEnhancers['default'];
+        const aspectRatioTextEn = getAspectRatioTextEn(out.aspectRatio);
+        const resolutionEnhancer = 'ultra high resolution, 1600x1600 pixels';
+        const finalPrompt = [aspectRatioTextEn, selectedStyle?.en, personPartsEn, objectPartEn ? `with ${objectPartEn}` : '', scenePartEn ? `in a scene of ${scenePartEn}` : '', advancedPartsEn, textPartEn, qualityEnhancer, resolutionEnhancer].filter(p => p && p.trim() !== '').join(', ');
+
+        const getAspectRatioTextZh = (ar) => ar ? `[長寬比 ${ar}]` : '';
+        const personDescriptionsZh = person.characters.map(p => [p.gender, p.age, p.role, p.hairStyle, p.hairColor, p.skinColor, p.eyes, p.accessories.length > 0 ? `穿戴著 ${p.accessories.join('和')}` : null, p.expression, p.pose].filter(Boolean).join('，'));
+        const personPartsZh = personDescriptionsZh.join(' 以及 ');
+        const objectDescriptionsZh = o.objects.map(obj => [obj.name, obj.type.join('、'), obj.features.join('、')].filter(Boolean).join('，')).filter(Boolean);
+        const objectPartZh = objectDescriptionsZh.join(' 以及 ');
+        const scenePartZh = [s.specific || s.category, s.time, s.weather, s.atmosphere.join(' ') + (s.atmosphere.length > 0 ? '氛圍' : '')].filter(Boolean).join('，');
+        const advancedPartsZh = [adv.drawingTechnique.join('、'), adv.composition.join('、'), adv.photography.join('、')].filter(Boolean).join('，');
+        const textPartZh = out.textOverlay !== '不加文字' && out.customText ? `[文字: "${out.customText}"]` : '';
+        const stylePartZh = selectedStyle ? `[風格: ${selectedStyle.name}]` : '';
+        const aspectRatioPartZh = getAspectRatioTextZh(out.aspectRatio);
+        const resolutionPartZh = '[解析度: 1600x1600]';
+        const finalPromptZh = [aspectRatioPartZh, resolutionPartZh, stylePartZh, personPartsZh, objectPartZh ? `帶著 ${objectPartZh}` : '', scenePartZh ? `在 ${scenePartZh} 的場景中` : '', advancedPartsZh, textPartZh].filter(p => p && p.trim() !== '').join('； ');
+        
+        return { finalPrompt, finalPromptZh };
+    }
+    
+    // ... more event handlers
+    async function handleGenerateImages() {
+        const { finalPrompt } = generatePrompts();
+        if (!finalPrompt.trim()) {
+            showError('提示詞是空的，請先完成主題設定與風格選擇！');
+            return;
+        }
+        hideError();
+        generatedImages = [];
+        renderGenerationButtons();
+        renderImageGrid(true);
+
+        try {
+            generatedImages = await generateImagesAPI(finalPrompt, 4);
+        } catch(err) {
+            showError(`圖片生成失敗: ${err.message}`);
+        } finally {
+            renderGenerationButtons();
+            renderImageGrid(false);
+        }
+    }
+
+    async function handleRegenerateSingleImage(index) {
+        const { finalPrompt } = generatePrompts();
+        if (!finalPrompt) return;
+        renderImageGrid(false, index);
+        try {
+            const newImages = await generateImagesAPI(finalPrompt, 1);
+            if (newImages.length > 0) {
+                generatedImages[index] = newImages[0];
+            }
+        } catch (err) {
+            showError(`單張圖片重新生成失敗: ${err.message}`);
+        } finally {
+            renderImageGrid(false);
+        }
+    }
+
+    function handleDownloadAll() {
+        generatedImages.forEach((src, index) => {
+            const link = document.createElement('a');
+            link.href = src;
+            const themePart = mainTheme.replace(/\s+/g, '_').substring(0, 20);
+            const stylePart = selectedStyle?.name.replace(/\s+/g, '_');
+            link.download = `TONY_STUDIO_${themePart}_${stylePart}_${index + 1}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
+    }
+
+    function handleCopyPrompt(lang) {
+        const { finalPrompt, finalPromptZh } = generatePrompts();
+        const textToCopy = lang === 'en' ? finalPrompt : finalPromptZh;
+        const btn = lang === 'en' ? copyEnBtn : copyZhBtn;
+        navigator.clipboard.writeText(textToCopy).then(() => {
+            const originalText = btn.querySelector('span').textContent;
+            btn.querySelector('span').textContent = '已複製!';
+            setTimeout(() => { btn.querySelector('span').textContent = originalText; }, 2000);
+        }, () => {
+            showError('複製失敗！');
+        });
+    }
+
+    async function handleGenerateAll() {
+        if (!mainTheme.trim() || !selectedStyle) return;
+        
+        showModal('AI 魔法構思中...', `正在為您「${mainTheme}」生成完整的設定`);
+        generateAllBtn.disabled = true;
+        generateAllBtnText.textContent = 'AI 魔法構思中...';
+        hideError();
+
+        try {
+            const suggestions = await getAiGlobalSuggestions(mainTheme, selectedStyle);
+            if (suggestions) {
+                const createDefaultChar = () => promptModules.person.options.map(o => o.default || (o.type === 'tags' ? [] : ''));
+                const createDefaultObj = () => promptModules.object.options.map(o => o.default || (o.type === 'tags' ? [] : ''));
+                
+                state.person = { characterCount: suggestions.person?.characterCount || 1, characters: (suggestions.person?.characters || [{}]).map(char => ({ ...createDefaultCharacter(), ...char, accessories: Array.isArray(char.accessories) ? char.accessories : [] })) };
+                state.object = { objectCount: suggestions.object?.objectCount || 1, objects: (suggestions.object?.objects || [{}]).map(obj => ({ ...createDefaultObject(), ...obj, type: Array.isArray(obj.type) ? obj.type : [], features: Array.isArray(obj.features) ? obj.features : [] })) };
+                state.scene = { category: suggestions.scene?.category || '', specific: suggestions.scene?.specific || '', time: suggestions.scene?.time || '', weather: suggestions.scene?.weather || '', atmosphere: Array.isArray(suggestions.scene?.atmosphere) ? suggestions.scene.atmosphere : [] };
+                state.advanced = { drawingTechnique: Array.isArray(suggestions.advanced?.drawingTechnique) ? suggestions.advanced.drawingTechnique : [], composition: Array.isArray(suggestions.advanced?.composition) ? suggestions.advanced.composition : [], photography: Array.isArray(suggestions.advanced?.photography) ? suggestions.advanced.photography : [] };
+                state.output.aspectRatio = suggestions.output?.aspectRatio || promptModules.output.options.aspectRatio.default;
+
+                if (state.person.characters.length === 0) { state.person.characters.push(createDefaultCharacter()); state.person.characterCount = 1; }
+                if (state.object.objects.length === 0) { state.object.objects.push(createDefaultObject()); state.object.objectCount = 1; }
+                updateAllUI();
+            } else {
+                showError('AI 智慧生成失敗，請稍後再試。');
+            }
+        } catch (err) {
+            showError(`發生錯誤: ${err.message}`);
+        } finally {
+            hideModal();
+            generateAllBtn.disabled = false;
+            generateAllBtnText.textContent = '啟用 AI 智慧設定';
+        }
+    }
+
+    // --- INITIALIZATION ---
+    document.addEventListener('DOMContentLoaded', () => {
+        initializeState();
+        renderStyleSelectionArea(false, false);
+
+        // Event Listeners
+        mainThemeInput.addEventListener('input', handleThemeChange);
+        generateAllBtn.addEventListener('click', handleGenerateAll);
+        copyEnBtn.addEventListener('click', () => handleCopyPrompt('en'));
+        copyZhBtn.addEventListener('click', () => handleCopyPrompt('zh'));
+
+        document.body.addEventListener('click', async (e) => {
+            const styleCard = e.target.closest('.style-card');
+            if (styleCard) {
+                const styleName = styleCard.dataset.styleName;
+                selectedStyle = artStyles.find(s => s.name === styleName) || null;
+                updateAllUI();
+                return;
+            }
+
+            if(e.target.id === 'showAllStylesBtn') { renderStyleSelectionArea(false, true); return; }
+            if(e.target.id === 'backToRecsBtn') { renderStyleSelectionArea(false, false); return; }
+
+            const generateImagesBtn = e.target.closest('#generateImagesBtn');
+            if(generateImagesBtn) { handleGenerateImages(); return; }
+
+            const downloadAllBtn = e.target.closest('#downloadAllBtn');
+            if(downloadAllBtn) { handleDownloadAll(); return; }
+            
+            const regenerateSingleBtn = e.target.closest('[data-action="regenerate-single"]');
+            if(regenerateSingleBtn) { handleRegenerateSingleImage(parseInt(regenerateSingleBtn.dataset.index)); return; }
+
+            // Module specific clicks
+            const target = e.target;
+            const dataset = target.dataset;
+
+            // Radio buttons
+            if (dataset.module && dataset.option && dataset.value && !dataset.index) {
+                const btn = e.target.closest('button');
+                if (btn) {
+                     handleStateChange(dataset.module, dataset.option, (isNaN(dataset.value) ? dataset.value : Number(dataset.value)));
+                     // AI suggestion triggers
+                     if (dataset.module === 'scene' && dataset.option === 'category') {
+                         const container = sceneModuleContainer.querySelector('.relative');
+                         container.insertAdjacentHTML('afterbegin', `<div class="absolute inset-0 bg-gray-900/80 backdrop-blur-sm z-10 flex flex-col items-center justify-center rounded-2xl"><div class="small-loader"></div><p class="text-yellow-300 mt-2 text-xs">AI建議生成中...</p></div>`);
+                         const suggestions = await getAiSceneSuggestions(dataset.value);
+                         if (suggestions) {
+                             state.scene = { ...state.scene, ...suggestions, atmosphere: Array.isArray(suggestions.atmosphere) ? suggestions.atmosphere : state.scene.atmosphere };
+                             updateAllUI();
+                         } else {
+                            container.querySelector('.absolute')?.remove();
+                         }
+                     } else if (dataset.module === 'output' && dataset.option === 'textOverlay' && dataset.value === 'AI自動生成') {
+                         const wrapper = outputModuleContainer.querySelector('.custom-text-wrapper input');
+                         wrapper.disabled = true;
+                         wrapper.placeholder = 'AI 文字生成中...';
+                         const text = await getAiTextSuggestion(mainTheme);
+                         state.output.customText = text || 'Creative Idea';
+                         updateAllUI();
+                     }
+                }
+            }
+            
+            // Dropdowns
+            const dropdownToggle = target.closest('[data-action="toggle-dropdown"]');
+            if(dropdownToggle){
+                const menu = dropdownToggle.nextElementSibling;
+                menu.classList.toggle('hidden');
+            }
+            const dropdownItem = target.closest('[data-module][data-option][data-value]');
+            if(dropdownItem && !dropdownItem.closest('button')) {
+                const { module, option, index, value } = dropdownItem.dataset;
+                handleStateChange(module, option, (isNaN(value) ? value : Number(value)), index ? Number(index) : null);
+                dropdownItem.closest('.relative').querySelector('[data-action="toggle-dropdown"]').nextElementSibling.classList.add('hidden');
+                
+                // Trigger AI for role
+                 if (module === 'person' && option === 'role') {
+                    const charDiv = personModuleContainer.querySelector(`[data-char-index="${index}"]`);
+                    charDiv.insertAdjacentHTML('afterbegin', `<div class="absolute inset-0 bg-gray-900/80 backdrop-blur-sm z-10 flex flex-col items-center justify-center rounded-lg"><div class="small-loader"></div><p class="text-yellow-300 mt-2 text-xs">AI建議生成中...</p></div>`);
+                    const suggestions = await getAiCharacterSuggestions(value);
+                    if (suggestions) {
+                        state.person.characters[index] = { ...state.person.characters[index], ...suggestions, accessories: Array.isArray(suggestions.accessories) ? suggestions.accessories : state.person.characters[index].accessories };
+                    }
+                    updateAllUI();
+                }
+            }
+        });
+        
+        document.body.addEventListener('input', e => {
+            const { module, option, index } = e.target.dataset;
+            if (module && option) {
+                if (module === 'object' && option === 'name') {
+                    handleStateChange(module, option, e.target.value, index ? Number(index) : null, false);
+                    clearTimeout(objectNameInputDebounce[index]);
+                    objectNameInputDebounce[index] = setTimeout(async () => {
+                        const objDiv = objectModuleContainer.querySelector(`[data-obj-index="${index}"]`);
+                        objDiv.insertAdjacentHTML('afterbegin', `<div class="absolute inset-0 bg-gray-900/80 backdrop-blur-sm z-10 flex flex-col items-center justify-center rounded-lg"><div class="small-loader"></div><p class="text-yellow-300 mt-2 text-xs">AI建議生成中...</p></div>`);
+                        const suggestions = await getAiObjectSuggestions(e.target.value);
+                         if (suggestions) {
+                            state.object.objects[index] = { ...state.object.objects[index], ...suggestions, type: Array.isArray(suggestions.type) ? suggestions.type : state.object.objects[index].type, features: Array.isArray(suggestions.features) ? suggestions.features : state.object.objects[index].features };
+                        }
+                        updateAllUI();
+                    }, 800);
+                } else {
+                     handleStateChange(module, option, e.target.value, index ? Number(index) : null);
+                }
+            }
+        });
+
+        document.body.addEventListener('keydown', e => {
+            const { module, option, index, custom } = e.target.dataset;
+             if (custom && e.key === 'Enter') {
+                e.preventDefault();
+                handleStateChange(module, option, e.target.value, index ? Number(index) : null);
+                e.target.value = '';
+                e.target.closest('.relative').querySelector('[data-action="toggle-dropdown"]').nextElementSibling.classList.add('hidden');
+            }
+        });
+
+        document.body.addEventListener('click', e => {
+            const removeTagBtn = e.target.closest('[data-action="remove-tag"]');
+            if (removeTagBtn) {
+                const { module, option, index, value } = removeTagBtn.dataset;
+                let currentTags = [];
+                if (index) {
+                     currentTags = module === 'person' ? state.person.characters[index][option] : state.object.objects[index][option];
+                } else {
+                    currentTags = state[module][option];
+                }
+                const newTags = currentTags.filter(t => t !== value);
+                handleStateChange(module, option, newTags, index ? Number(index) : null);
+            }
+        });
+    });
+
+</script>
+</body>
+</html>
